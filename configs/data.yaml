@@ -1,0 +1,12 @@
+# Data-generation settings. Taxonomy weights and counts are added in Phase 1-2 (spec section 10).
+seed: 3407
+
+budget:
+  # Hard limit for paid API calls. 0 means: never spend money.
+  max_usd: 0
+
+teacher:
+  concurrency_local: 1      # local Ollama
+  concurrency_hosted: 4     # hosted OpenAI-compatible provider (only after approval)
+  max_attempts: 5
+  request_timeout_s: 300

@@ -1,0 +1,11 @@
+FROM ./brx-1-{quant}.gguf
+
+# TEMPLATE: copy the chosen base model's real chat template here, converted to Ollama's Go template syntax.
+# If the GGUF already carries the template and `ollama show brx-1 --modelfile` displays it correctly, this block may be omitted.
+TEMPLATE """{chat_template_go}"""
+
+SYSTEM """{system_prompt_from_prompts/system_brx1.txt}"""
+
+PARAMETER temperature 0.2
+PARAMETER num_ctx {num_ctx}
+{stop_parameters_one_per_line}

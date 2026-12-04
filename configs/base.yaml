@@ -1,0 +1,27 @@
+# Project-wide settings. Loaded by brx.config.BaseConfig (unknown keys are rejected).
+project: brx-1
+seed: 3407
+timezone_offset: "+05:30"   # IST
+
+base_model:
+  id: null                  # chosen in Phase 4 (see docs/decisions.md)
+  revision: null
+  trust_remote_code: false
+
+smoke_model:
+  # Smallest instruct model used for `brx env check` and `brx smoke` (Apache-2.0, safetensors).
+  id: HuggingFaceTB/SmolLM2-135M-Instruct
+  revision: null
+  max_params_millions: 1000
+
+env_check:
+  min_disk_gb: 40
+  python_version: "3.12"
+  required_env_keys:
+    - HF_TOKEN
+    - TEACHER_BASE_URL
+    - TEACHER_API_KEY
+    - TEACHER_MODEL
+    - JUDGE_PROVIDER
+    - JUDGE_API_KEY
+    - JUDGE_MODEL

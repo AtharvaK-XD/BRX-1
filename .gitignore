@@ -1,0 +1,40 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python / tooling
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.cache/
+*.egg-info/
+build/
+dist/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Data and artefacts (never committed)
+data/raw/
+data/interim/
+data/processed/
+runs/
+models/
+archive/
+wandb/
+unsloth_compiled_cache/
+
+# Model weights
+*.gguf
+*.safetensors
+*.bin
+*.pt
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

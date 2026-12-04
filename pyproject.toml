@@ -1,0 +1,86 @@
+[project]
+name = "brx"
+version = "0.1.0"
+description = "BRX-1: a small QLoRA fine-tune that turns rough software ideas into structured, Bedrock-style prompts."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "MIT"
+authors = [{ name = "Atharva Kulkarni" }]
+dependencies = [
+    "typer",
+    "rich",
+    "pydantic",
+    "pyyaml",
+    "python-dotenv",
+    "httpx",
+    "tenacity",
+    "datasketch",
+    "rapidfuzz",
+    "matplotlib",
+    "pandas",
+    "huggingface_hub",
+    "jsonschema",
+    "lxml",
+]
+
+[project.optional-dependencies]
+# GPU training stack. Install with: uv sync --extra train
+train = [
+    "torch",
+    "torchvision",
+    "torchao",
+    "unsloth>=2026.12.1",
+    "transformers",
+    "trl",
+    "peft",
+    "accelerate",
+    "bitsandbytes",
+    "datasets",
+]
+
+[project.scripts]
+brx = "brx.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+    "pre-commit",
+    "detect-secrets",
+    "nbstripout>=0.9.2",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/brx"]
+
+[tool.uv]
+environments = ["sys_platform == 'win32'", "sys_platform == 'linux'"]
+# Unsloth marks triton with `'linux' in sys_platform`, which uv cannot evaluate,
+# so it wrongly demands Linux-only triton wheels on Windows. Restate the intent.
+override-dependencies = ["triton>=3.0.0; sys_platform == 'linux'"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130" }
+torchvision = { index = "pytorch-cu130" }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["unsloth_compiled_cache"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
