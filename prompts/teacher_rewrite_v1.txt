@@ -1,0 +1,3 @@
+A reviewer scored your output 3 out of 5 and listed these problems:
+{{problems}}
+Rewrite the complete output for the same brief so that every problem is fixed, without breaking any section rule. Output only the XML sections, in order, with nothing before or after them.

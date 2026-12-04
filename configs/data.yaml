@@ -1,4 +1,4 @@
-# Data-generation settings. Taxonomy weights are added in Phase 2 (spec section 10).
+# Data-generation settings (spec sections 9 to 11). Code never hard-codes these values.
 seed: 3407
 
 seeds:
@@ -17,7 +17,86 @@ budget:
   max_usd: 0
 
 teacher:
+  # The teacher writes briefs, outputs and critiques. Chosen by Atharva on 2026-12-04: Qwen3.5-9B
+  # (Apache-2.0) run locally in Ollama, cost 0. TEACHER_BASE_URL / TEACHER_MODEL / TEACHER_API_KEY in .env
+  # override base_url and model. The model below is a local alias of qwen3.5:9b with a larger context
+  # window; create it once with: ollama create brx-teacher-qwen3.5-9b -f ollama/teacher.Modelfile
+  base_url: http://localhost:11434/v1
+  model: brx-teacher-qwen3.5-9b
   concurrency_local: 1      # local Ollama
   concurrency_hosted: 4     # hosted OpenAI-compatible provider (only after approval)
   max_attempts: 5
-  request_timeout_s: 300
+  request_timeout_s: 900
+  extra_body:
+    # Sent with every request. "none" switches Qwen3.5's thinking mode off (Ollama maps it to think=false),
+    # so every call runs in the same non-thinking mode.
+    reasoning_effort: none
+    top_p: 0.8
+    top_k: 20
+    # The qwen3.5 model in Ollama defaults to presence_penalty 1.5, which pushes the model away from tokens
+    # it has already used and harms code and JSON. Only the brief stage keeps it, for variety.
+    presence_penalty: 0.0
+  price_usd_per_mtok:       # hosted teachers only; local calls always cost 0
+    input: 0
+    output: 0
+  local_speed:              # only for --dry-run time estimates; measured on the RTX 4050, 2026-12-04
+    prompt_tokens_per_s: 180
+    output_tokens_per_s: 9.5
+  stages:
+    brief: {temperature: 1.0, max_tokens: 400, est_output_tokens: 90, extra: {presence_penalty: 1.5}}
+    answers: {temperature: 0.7, max_tokens: 200, est_output_tokens: 50}
+    output: {temperature: 0.7, max_tokens: 3000, est_output_tokens: 1100}
+    critique: {temperature: 0.3, max_tokens: 800, est_output_tokens: 200, json_mode: true}
+
+taxonomy:
+  # Spec section 10. Weights are relative. Domains share equal weight.
+  archetype: {coding_agent: 30, full_stack: 25, cli_tool: 15, hackathon_mvp: 15, freelance_sow: 15}
+  complexity: {tiny: 20, small: 40, medium: 30, large: 10}
+  style:
+    one_liner: 20
+    run_on: 20
+    bullet_list: 15
+    typos: 15
+    rambling: 10
+    conflicting: 10
+    hinglish: 5
+    formal: 5
+  persona: {student: 30, freelancer: 20, startup founder: 20, hackathon team: 15, small-business owner: 15}
+  domains:
+    - fintech
+    - edtech
+    - healthtech (non-diagnostic)
+    - e-commerce
+    - logistics
+    - agriculture
+    - travel
+    - social
+    - productivity
+    - developer tools
+    - AI/LLM apps
+    - defensive cybersecurity
+    - gaming
+    - local business (restaurants, salons, tuition centres)
+    - govtech/civic
+    - IoT and hardware
+    - media and content creation
+    - nonprofits
+  answers_percent: 40       # records with an ANSWERS block
+  stack_hint_percent: 35    # briefs that name a stack
+  min_per_archetype_complexity: 20
+  min_per_domain: 30
+
+generation:
+  plan_size: 1800           # default --n for gen-briefs (spec 11: about 1,800 raw examples)
+  pilot_size: 50            # spec 11.3: show Atharva 5 results and the rejection rate before the rest
+  few_shots: 2              # approved same-archetype seeds per output prompt, rotated (spec 11.5: 2-3)
+  answers_min: 1
+  answers_max: 4
+  target_output_tokens: {tiny: 500, small: 700, medium: 950, large: 1250}
+  batch_size: 50            # window for the failure-rate stop
+  min_batch_for_stop: 10
+  max_fail_rate: 0.4        # spec 11.6: above this, stop and tell Atharva
+
+special_cases:
+  # Spec 11.7. Inputs come from prompts/special_cases_v1.yaml.
+  counts: {injection: 50, out_of_scope: 35, harmful: 35, vague: 20}

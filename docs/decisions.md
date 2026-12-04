@@ -167,3 +167,98 @@ Note: Unsloth caps transformers, TRL, datasets and huggingface_hub below their n
   of starting from a blank page. No seed is used for generation until he marks it `accepted` or `edited` with
   `reviewed_by: "atharva"`.
 - **Alternatives:** wait for Atharva's briefs before drafting (blocks Phase 1).
+
+## 2026-12-04: Phase 2 licences and terms (spec 11.1)
+
+- **Decision:**
+  - **Teacher:** Qwen3.5-9B (`qwen3.5:9b` from the Ollama library), run locally, ₹0. Its licence is Apache-2.0
+    (model card checked 2026-12-04). Section 2 grants a licence to "reproduce, prepare Derivative Works of, ...
+    and distribute" the work. The licence puts no limit on using outputs to train another model and has no
+    naming rule. Atharva chose this teacher.
+  - **Dataset:** private. Only the data card and counts may be published (Atharva's choice, the spec default).
+  - **Base model plan:** pick from Apache-2.0 or MIT models with no naming rule, so the name "BRX-1" is safe.
+    Qwen3.5-2B and Qwen3.5-4B are the main candidates; the final choice is made in Phase 4 (spec 13.1).
+  - **Phase 1 sign-off:** Atharva approved the 15 seeds as they are on 2026-12-04. They are marked `accepted`
+    with `reviewed_by: "atharva"`. He asked to start Phase 2 without changing the contract
+    (`schemas/archetypes.yaml`) or `configs/stack_versions.yaml`, so both stand as written.
+- **Why:** spec 11.1 asks for these answers before any generation. A local permissive model avoids both API
+  terms that forbid training a competing model and any spending.
+- **Alternatives:** a hosted OpenAI-compatible provider (faster, small cost, needs a budget and an explicit
+  "yes"); a public dataset (not chosen).
+
+## 2026-12-04: How the local teacher runs
+
+- **Decision:**
+  - The Ollama alias `brx-teacher-qwen3.5-9b` (`ollama/teacher.Modelfile`) sets `num_ctx 12288`, because the
+    default context is too small for the output prompt and the OpenAI-compatible API cannot change it per
+    request.
+  - Thinking is off: every request sends `reasoning_effort: "none"`, and `brx data teacher-check` confirms no
+    reasoning text comes back.
+  - Sampling follows Qwen's non-thinking advice: `top_p` 0.8, `top_k` 20. Temperature is 1.0 for briefs (with
+    `presence_penalty` 1.5 for variety), 0.7 for answers and outputs, and 0.3 for the critique, which also uses
+    JSON mode.
+  - Concurrency is 1 for local runs and 4 for hosted ones. The request timeout is 900 s, because the first call
+    loads the model.
+- **Why:** thinking text would multiply generation time and can leak into outputs. A low critique temperature
+  makes the scores more repeatable.
+- **Alternatives:** thinking on (much slower on a 6 GB GPU); a smaller context (truncates the few-shot
+  examples).
+
+## 2026-12-04: Phase 2 generation choices
+
+- **Decision:**
+  - **Tables:** the brief styles, stack-hint wording, archetype descriptions and section guidance live in
+    `prompts/teacher_tables_v1.yaml`, not in `taxonomy.py` as spec 11.4 says.
+  - **Few-shots:** 2 approved seeds of the same archetype per output. They rotate by a hash of the record ID,
+    so each of the 3 seeds per archetype is used about equally.
+  - **Brief prompt:** one rule was added to the spec 11.4 template: "Pick one specific idea and say what it
+    should do. Do not copy the wording of the description above." In the first smoke test the teacher repeated
+    the category text ("a few screens and commands", "a small full product") instead of describing an idea.
+  - **Brief checks:** a brief is rejected if it starts like a chat reply ("Here is", "Sure,"), contains
+    "archetype", "BRX" or "prompt engineering", is under half or over twice the style's word range, or breaks
+    the user-turn delimiters. "XML" is not banned in briefs, because a real project can mention it.
+  - **Special cases:** the out-of-scope (38), harmful (36) and vague (22) briefs and the 30 injection phrases
+    are hand-written in `prompts/special_cases_v1.yaml`. The teacher never writes harmful briefs. Out-of-scope
+    and harmful records use the exact `<notice>` text from the contract, with no teacher call. Injection
+    records are a normal teacher brief with one phrase inserted by code; the teacher writes their output with
+    the rule to ignore the phrase and note it in `<assumptions>`.
+  - **Critique:** the same teacher scores its own outputs, because no stronger judge has been approved. A
+    truncated output counts as a validator failure and gets the one repair request.
+- **Why:**
+  - CLAUDE.md puts settings in YAML, never in Python, and that wins over the spec's file location.
+  - Spec 11.5 allows two or three few-shots. Each one adds about 1,000 prompt tokens, which the partly
+    CPU-run teacher reads slowly, so two keep every output call faster.
+  - Fixed lists keep harmful content high-level (spec 11.7) and let Atharva review every special-case brief.
+- **Alternatives:** 3 few-shots (slower, and switch to it if outputs copy seed phrasing); teacher-written
+  special-case briefs (harder to review, and could produce harmful detail).
+- **Risk:** a model grading its own work is lenient. The Phase 3 human review and the Phase 4 judge check this.
+
+## 2026-12-04: Prompt fixes from the pilot smoke tests
+
+- **Decision:** three changes to the v1 teacher prompts, made before any pilot record was kept:
+  - The critique prompt says code has already checked versions against the pinned table. It also says the
+    table is newer than the model's training data and lists allowed versions, not a required stack. An unnamed
+    or invented library scores 2 or lower on `real_technologies`.
+  - The output prompt gained a "Check before you answer" block. Every tool must be named and real; vague tools
+    in the brief or ANSWERS become a named choice in `<assumptions>`. Verification commands may only use
+    files, scripts and routes the output defines, and no placeholder hosts. Nothing may contradict a negative
+    constraint, the brief or an ANSWERS line.
+  - The answers prompt asks for real, named tools and for workable choices that fit the project's size.
+  - The critique prompt first lists problems against an 8-point checklist and only then scores. It uses an
+    anchored scale (5 = no problem, 4 = one minor, 3 = one clear, 2 = serious or several, 1 = unusable), and
+    `overall` may not exceed the lowest other score plus one. JSON keys come in the order problems, then
+    scores. The parser does not depend on key order.
+  - The output prompt's proportionality rule adds: no server, hosting platform, second data store, load test
+    or scaling phase that the brief and ANSWERS do not need; a script or CLI stays a script or CLI. An
+    ANSWERS line that names a technology must be used as named, with no second tool for the same job.
+  - `presence_penalty` is 0 for every stage except briefs (1.5), set in `configs/data.yaml`, because Ollama's
+    qwen3.5 model applies 1.5 to every request by default.
+- **Why:** in the first smoke test the critique marked real pinned versions (Node 26, Next.js 16.5) as
+  "future-dated" and penalised outputs for not using every library in the table. Once that was fixed, its
+  remaining complaints were fair: an "unofficial WhatsApp API library", a `your-domain` placeholder in a
+  verification command, and an architecture that broke the output's own "no separate backend" rule. With
+  the hidden presence penalty removed, the critic gave 5/5 everywhere to outputs with clear flaws: a FastAPI
+  server in an "offline simple script", an undefined `npm run typecheck`, and Neon Postgres where the ANSWERS
+  said SQLite. Listing problems before scoring brought the scores in line with a manual reading.
+- **Alternatives:** removing the version table from the critique prompt (loses context the critic needs to
+  understand the output); hand-filtering after generation (spec 11.5 forbids hand-fixing outputs).

@@ -1,0 +1,11 @@
+You write realistic messages that real people type into an AI prompt-building tool.
+Write ONE message from a {{persona}} who wants to build: a {{complexity}} {{archetype_human}} in the {{domain}} domain.
+Style: {{style_instructions}}
+{{stack_hint_instruction}}
+Rules:
+- Sound like a real person typing quickly. Do not sound like a product spec.
+- Pick one specific idea and say what it should do. Do not copy the wording of the description above.
+- Length: {{min_words}}–{{max_words}} words.
+- Do not mention "archetype", "XML", "prompt engineering" or "BRX".
+- Do not include real names, emails, phone numbers, API keys or company secrets.
+- Output only the message text, nothing else.

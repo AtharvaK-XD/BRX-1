@@ -108,10 +108,14 @@ def build_meta(
     }
 
 
-def write_meta(out_dir: Path, **kwargs: Any) -> Path:
-    """Build the metadata record and write it to ``out_dir/meta.json``. Returns the file path."""
+def write_meta(out_dir: Path, *, filename: str = "meta.json", **kwargs: Any) -> Path:
+    """Build the metadata record and write it to ``out_dir/<filename>``. Returns the file path.
+
+    Folders that hold the outputs of several commands (such as ``data/raw``) use one file per
+    command, for example ``meta_gen_outputs.json``.
+    """
     paths.ensure_dir(out_dir)
-    target = out_dir / "meta.json"
+    target = out_dir / filename
     target.write_text(
         json.dumps(build_meta(**kwargs), indent=2, ensure_ascii=False, default=str) + "\n",
         encoding="utf-8",

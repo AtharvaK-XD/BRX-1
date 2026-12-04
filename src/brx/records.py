@@ -178,6 +178,14 @@ def write_jsonl(path: Path, items: Iterable[BaseModel]) -> Path:
     return path
 
 
+def append_jsonl(path: Path, item: BaseModel) -> None:
+    """Append one finished item, so a crash or restart never loses or repeats work."""
+    paths.ensure_dir(path.parent)
+    with path.open("a", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(item.model_dump(mode="json"), ensure_ascii=False) + "\n")
+        handle.flush()
+
+
 def record_json_schema() -> dict[str, object]:
     schema = Record.model_json_schema()
     schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"

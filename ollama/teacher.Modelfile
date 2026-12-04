@@ -1,0 +1,7 @@
+# Local teacher for Phase 2 data generation: Qwen3.5-9B (Apache-2.0) from the Ollama library.
+# The default context window is too small for the rules, two few-shot seeds, the brief and a full output,
+# and Ollama's OpenAI-compatible API cannot set it per request, so this alias raises it.
+# Create once (no extra download, it reuses the qwen3.5:9b weights):
+#   ollama create brx-teacher-qwen3.5-9b -f ollama/teacher.Modelfile
+FROM qwen3.5:9b
+PARAMETER num_ctx 12288

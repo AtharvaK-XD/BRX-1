@@ -36,6 +36,18 @@ For CPU-only work (tests, linting) skip the GPU stack: `uv sync` then `uv run py
 | `uv run brx data show FILE.jsonl --id ID` | Print one record as the model sees it (user turn, then expected output) |
 | `uv run brx data probes` | Check the four probe files in `data/probes/` (never used for training) |
 | `uv run brx data export-schema` | Regenerate `schemas/record.schema.json` from the record model |
+| `uv run brx data teacher-check` | Check the teacher endpoint and model with one tiny call: speed, and that thinking is off |
+| `uv run brx data gen-briefs --n 1800 [--limit N] [--dry-run] [--yes]` | Write realistic briefs (and ANSWERS blocks) for the taxonomy plan to `data/raw/briefs.jsonl` |
+| `uv run brx data gen-special [--dry-run] [--yes]` | Add the injection, out-of-scope, harmful and vague briefs |
+| `uv run brx data gen-outputs [--limit N] [--dry-run] [--yes]` | Teacher output for each pending brief, validated, with one repair request if it fails |
+| `uv run brx data critique [--limit N] [--dry-run] [--yes]` | Score each output; keep the good ones in `data/interim/candidates.jsonl` |
+| `uv run brx data stats [FILE]` | Counts per taxonomy axis, minimum-count gaps, rejection reasons and critique scores |
+| `uv run brx data sample FILE -n 5 [--seed S]` | Show random records as the model sees them |
+
+Generation is resumable: rerun the same command and it continues where it stopped. Every request is cached in
+`data/raw/cache/`. `--dry-run` shows calls, tokens, cost, time and 3 sample prompts without calling the teacher.
+The default teacher is local (Ollama, ₹0). Create its alias once with
+`ollama create brx-teacher-qwen3.5-9b -f ollama/teacher.Modelfile`.
 
 ## Output format
 

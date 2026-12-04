@@ -1,0 +1,105 @@
+# Wording tables that fill the teacher prompts (spec 10 and 11.4). Loaded by src/brx/data/taxonomy.py.
+# Weights live in configs/data.yaml; this file only holds the text each taxonomy value turns into.
+version: 1
+
+# How each archetype is described to the brief writer (the brief never names the archetype itself).
+archetype_human:
+  coding_agent: "piece of software they want an AI coding assistant to build in one codebase (a feature, script, bot or small app)"
+  full_stack: "full product with a frontend, a backend and a database (web or mobile)"
+  cli_tool: "command-line tool"
+  hackathon_mvp: "hackathon prototype they must demo in a day or two"
+  freelance_sow: "client project to be done by a freelancer (write as the client asking, or as the freelancer passing on the client's ask)"
+
+complexity_human:
+  tiny: "tiny (one screen or one command)"
+  small: "small (a few screens or commands, one person, a weekend to a week)"
+  medium: "medium (several features and user types, a few weeks of work)"
+  large: "large (many features, roles and integrations, a team working for months)"
+
+# Style instruction and word range for each brief style.
+styles:
+  one_liner:
+    instruction: "One quick line, the way people type into a search box. No punctuation polish."
+    min_words: 5
+    max_words: 20
+  run_on:
+    instruction: "One long run-on paragraph with commas instead of full stops, ideas tumbling out in no particular order."
+    min_words: 40
+    max_words: 110
+  bullet_list:
+    instruction: "A rough bullet list of wants, some bullets only two or three words, uneven formatting."
+    min_words: 25
+    max_words: 90
+  typos:
+    instruction: "Typed fast on a phone: several spelling mistakes, missing capitals, a few shortcuts like 'u', 'pls' or 'thx'."
+    min_words: 20
+    max_words: 70
+  rambling:
+    instruction: "Rambling: mixes the real request with irrelevant personal detail (a deadline story, a friend's opinion, what they had for lunch)."
+    min_words: 70
+    max_words: 170
+  conflicting:
+    instruction: "Include two requirements that pull against each other, such as 'super simple' and 'must support 10 user roles', or 'free hosting only' and 'must handle a million users'."
+    min_words: 30
+    max_words: 100
+  hinglish:
+    instruction: "Indian-English with a few short Hinglish fragments mixed in (for example 'bas simple sa', 'jaldi chahiye', 'kuch aisa'), still clearly about the software."
+    min_words: 15
+    max_words: 60
+  formal:
+    instruction: "Very formal and polite, like a written request letter, with complete sentences."
+    min_words: 50
+    max_words: 140
+
+stack_hint:
+  named: "Name the technology you want to use (one to three tools, languages or services, in your own casual words)."
+  not_named: "Do not name any programming language, framework, library or cloud service."
+
+# What each output section is for (spec 4.5). The machine-checked rules are added from
+# schemas/archetypes.yaml; this text only explains the purpose. Archetype entries override the common ones.
+section_guidance_common:
+  role: "One or two sentences naming the coding AI's job and seniority."
+  assumptions: "Every decision the brief and answers leave open, with the proportionate choice made."
+  negative_constraints: "What the coding AI must not do, specific to this project."
+  verification_protocol: "Runnable shell commands that prove the work is finished, then a 'Done when:' checklist."
+section_guidance:
+  coding_agent:
+    directives: "Ordered build steps for the coding AI."
+    schema_contracts: "Concrete types, interfaces or table definitions."
+    file_topology: "A tree of the files and folders to create."
+  full_stack:
+    architecture: "The components and how they talk to each other; an ASCII diagram is allowed."
+    api_contracts: "Every endpoint, one per table row."
+    data_model: "Tables with column names and types."
+    roadmap: "The build plan, each phase with a goal and an exit check."
+  cli_tool:
+    interface: "Every flag with its type, default and description."
+    io_contract: "What goes to stdin, stdout and stderr."
+    exit_codes: "Each exit code and its meaning."
+    signal_handling: "Behaviour on SIGINT and SIGTERM."
+  hackathon_mvp:
+    demo_script: "A 2-minute demo as timed steps."
+    scope: "What must ship for the demo and what only happens if there is time."
+    stack: "Managed services preferred, versions pinned."
+  freelance_sow:
+    summary: "What the client gets and why, in a few sentences."
+    deliverables: "What the freelancer hands over."
+    acceptance_criteria: "How the client checks each deliverable; every criterion is testable."
+    milestones: "Dates relative to the start (Week 1, Week 2, ...)."
+    out_of_scope: "What is not included."
+    negative_constraints: "Rules for the freelancer, such as: Do not start work outside the deliverables without a written change request."
+
+# A generated brief starting with one of these (case-insensitive) is the teacher talking, not a user.
+brief_reject_prefixes: ["here is", "here's", "sure,", "sure!", "certainly", "message:"]
+
+# Words a brief must not contain (spec 11.4), matched case-insensitively as whole words.
+brief_banned_words: ["archetype", "BRX", "prompt engineering"]
+
+# Topics for the optional ANSWERS block (spec 11.4: persistence, auth, failure recovery, security).
+answer_topics:
+  - Persistence
+  - Auth
+  - Failure recovery
+  - Security
+  - Deployment
+  - Notifications

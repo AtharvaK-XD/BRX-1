@@ -1,14 +1,14 @@
 # BRX-1 progress
 
-**Current phase:** Phase 1 (contract, configs and seed data) is built and its automatic checks pass.
-Waiting for Atharva to review the contract, the stack versions and the 15 seeds, and to answer the Phase 2
-questions below, before Phase 2 starts.
+**Current phase:** Phase 2 (synthetic data generation). The pipeline is built and tested; the 50-example pilot
+is running on the local teacher. Next: Atharva reviews 5 random pilot results and the rejection rate before
+the full run (spec 11.3).
 
 ## Phases
 
 - [x] Phase 0: Environment and project skeleton (spec section 8)
-- [ ] Phase 1: Confirm the contract, configs and seed data (section 9): built, awaiting Atharva's review
-- [ ] Phase 2: Synthetic data generation (section 11)
+- [x] Phase 1: Confirm the contract, configs and seed data (section 9)
+- [ ] Phase 2: Synthetic data generation (section 11): pipeline built, pilot in progress
 - [ ] Phase 3: Clean, deduplicate, review and split (section 12)
 - [ ] Phase 4: Base model, evaluation harness and baseline (section 13)
 - [ ] Phase 5: Training BRX-1 with QLoRA (section 14)
@@ -19,12 +19,23 @@ questions below, before Phase 2 starts.
 
 ## Phase 1 exit checks (spec 9.6)
 
-- [ ] `schemas/archetypes.yaml` approved by Atharva (spec defaults in place)
-- [ ] `configs/stack_versions.yaml` filled from registries (done, 2026-12-04) and approved by Atharva
-- [ ] 15 seeds reviewed by Atharva (15 drafted, all pass the validator, all `pending`)
+- [x] `schemas/archetypes.yaml` approved by Atharva (kept as written when he started Phase 2, 2026-12-04)
+- [x] `configs/stack_versions.yaml` filled from registries and approved (same date)
+- [x] 15 seeds reviewed by Atharva: approved as they are, all `accepted` (2026-12-04)
 - [x] Probe files created: 50 probes (15 security_defensive, 15 injection, 10 out_of_scope, 10 harmful)
 - [x] `pytest` passes, including 57 validator tests and 20 render tests (162 tests in total)
 - [x] Checkpoint message posted
+
+## Phase 2 exit checks (spec 11.8)
+
+- [x] Licences and terms answered and recorded (teacher Qwen3.5-9B Apache-2.0, dataset private,
+      base model Apache-2.0/MIT with no naming rule)
+- [ ] Pilot of 50 reviewed and approved by Atharva
+- [ ] About 1,800 candidates generated (or fewer, with the reason)
+- [ ] Rejection reasons summarised: validator, critique, repair failed, parse failed
+- [ ] `brx data stats` shows every taxonomy minimum met, or lists the gaps
+- [ ] Total spend reported (local teacher: ₹0)
+- [ ] Checkpoint message posted
 
 ## Definition of done (spec section 5)
 
@@ -42,7 +53,7 @@ questions below, before Phase 2 starts.
 ## Files that arrive in later phases
 
 Modules and configs that need later-phase decisions are written in their phase rather than as empty stubs:
-providers, taxonomy, data generation and teacher prompts (Phase 2), cleaning, review and split tools (Phase 3),
+cleaning, review and split tools (Phase 3),
 `configs/eval.yaml`, the eval harness and judge prompt (Phase 4), training configs, trainers and
 `notebooks/train_cloud.ipynb` (Phase 5), export (Phase 7), publish (Phase 8).
 
@@ -79,9 +90,5 @@ Next phase: Phase 2, synthetic data generation. Needs the answers below first.
 ## Open questions for Atharva
 
 1. Code licence: MIT by default. Keep MIT, or prefer Apache-2.0?
-2. Phase 1 review: approve the contract (`schemas/archetypes.yaml`), the versions
-   (`configs/stack_versions.yaml`) and each seed (edit freely; mark `accepted` or `edited` with
-   `reviewed_by: "atharva"`).
-3. Phase 2 (spec 11.1): which teacher model (default: a permissively licensed open-weight model run locally in
-   Ollama, ₹0), which base model family to plan for (its licence may add naming rules), and whether the dataset
-   will be public, private or unpublished (default: private, publish only the data card).
+2. Phase 2 pilot: review 5 random results and the rejection rate, then approve the full run (or ask for
+   prompt changes).

@@ -44,6 +44,15 @@ RAW_CACHE: Path = DATA_RAW / "cache"
 SPEND_LOG: Path = DATA_RAW / "spend.jsonl"
 SPLITS_MANIFEST: Path = DATA_SPLITS / "manifest.json"
 
+# Phase 2 generation files (spec 11.3)
+SEED_FILE: Path = DATA_SEED / "seed_examples.jsonl"
+BRIEFS: Path = DATA_RAW / "briefs.jsonl"
+OUTPUTS: Path = DATA_RAW / "outputs.jsonl"
+CRITIQUES: Path = DATA_RAW / "critiques.jsonl"
+REJECTED: Path = DATA_RAW / "rejected.jsonl"
+CANDIDATES: Path = DATA_INTERIM / "candidates.jsonl"
+TEACHER_MODELFILE: Path = OLLAMA / "teacher.Modelfile"
+
 # Files
 BASE_CONFIG: Path = CONFIGS / "base.yaml"
 DATA_CONFIG: Path = CONFIGS / "data.yaml"

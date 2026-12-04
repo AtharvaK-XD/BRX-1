@@ -5,6 +5,7 @@ import pytest
 from brx import paths
 from brx.config import (
     BaseConfig,
+    BudgetSection,
     ConfigError,
     DataConfig,
     load_base_config,
@@ -64,9 +65,30 @@ def test_base_config_requires_smoke_model(tmp_path: Path) -> None:
         load_config(_write(tmp_path, text), BaseConfig)
 
 
-def test_empty_file_uses_defaults(tmp_path: Path) -> None:
-    cfg = load_config(_write(tmp_path, ""), DataConfig)
-    assert cfg.budget.max_usd == 0
+def test_empty_file_names_required_sections(tmp_path: Path) -> None:
+    with pytest.raises(ConfigError, match="teacher"):
+        load_config(_write(tmp_path, ""), DataConfig)
+
+
+def test_budget_defaults_to_zero() -> None:
+    assert BudgetSection().max_usd == 0
+
+
+def test_committed_taxonomy_matches_spec_defaults() -> None:
+    tax = load_data_config().taxonomy
+    assert tax.archetype == {
+        "coding_agent": 30,
+        "full_stack": 25,
+        "cli_tool": 15,
+        "hackathon_mvp": 15,
+        "freelance_sow": 15,
+    }
+    assert sum(tax.complexity.values()) == 100
+    assert sum(tax.style.values()) == 100
+    assert sum(tax.persona.values()) == 100
+    assert len(tax.domains) == 18
+    assert (tax.answers_percent, tax.stack_hint_percent) == (40, 35)
+    assert (tax.min_per_archetype_complexity, tax.min_per_domain) == (20, 30)
 
 
 def test_env_example_lists_every_required_key() -> None:

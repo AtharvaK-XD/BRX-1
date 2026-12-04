@@ -1,0 +1,3 @@
+Your output failed these automatic checks:
+{{errors}}
+Write the complete corrected output for the same brief. Keep everything that was right, fix every listed problem and follow every section rule. Output only the XML sections, in order, with nothing before or after them.
