@@ -1,0 +1,188 @@
+"""Fill ``configs/stack_versions.yaml`` from live registries (never from memory).
+
+npm packages come from registry.npmjs.org, Python packages from the PyPI JSON API, and runtime
+release lines (Node LTS, Python) from endoflife.date. Every version is reduced to ``major.minor``.
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Any, Literal
+from urllib.parse import quote
+
+import httpx
+import yaml
+from pydantic import BaseModel, ConfigDict, Field
+
+from brx import paths
+from brx.config import load_config
+from brx.logging_utils import get_logger
+
+log = get_logger(__name__)
+
+STACK_SOURCES = paths.CONFIGS / "stack_sources.yaml"
+STACK_VERSIONS = paths.CONFIGS / "stack_versions.yaml"
+USER_AGENT = "brx-stack-versions"
+
+
+class Source(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    registry: Literal["npm", "pypi", "runtime"]
+    package: str = Field(min_length=1)
+    lts_only: bool = False
+    aliases: list[str] = []
+
+
+class StackSources(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    runtime_min_age_days: int = Field(default=180, ge=0)
+    groups: dict[str, dict[str, Source]]
+
+
+class StackVersions(BaseModel):
+    """The committed version table that generated outputs must use."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    checked_on: date
+    javascript: dict[str, str]
+    python: dict[str, str]
+    services: dict[str, str]
+
+    def flat(self) -> dict[str, str]:
+        return {**self.javascript, **self.python, **self.services}
+
+
+def major_minor(version: str) -> str:
+    parts = version.lstrip("v").split(".")
+    if len(parts) < 2 or not parts[0].isdigit():
+        raise ValueError(f"Cannot read major.minor from version {version!r}")
+    minor = "".join(ch for ch in parts[1] if ch.isdigit())
+    if not minor:
+        raise ValueError(f"Cannot read major.minor from version {version!r}")
+    return f"{parts[0]}.{minor}"
+
+
+def npm_latest(client: httpx.Client, package: str) -> str:
+    response = client.get(f"https://registry.npmjs.org/{quote(package, safe='@')}/latest")
+    response.raise_for_status()
+    return str(response.json()["version"])
+
+
+def pypi_latest(client: httpx.Client, package: str) -> str:
+    response = client.get(f"https://pypi.org/pypi/{package}/json")
+    response.raise_for_status()
+    return str(response.json()["info"]["version"])
+
+
+def runtime_line(
+    cycles: list[dict[str, Any]], *, today: date, min_age_days: int, lts_only: bool
+) -> str:
+    """Newest release line old enough to pin (and in LTS when ``lts_only``)."""
+    cutoff = today - timedelta(days=min_age_days)
+    for cycle in cycles:
+        released = date.fromisoformat(str(cycle["releaseDate"]))
+        if released > cutoff:
+            continue
+        if lts_only:
+            lts = cycle.get("lts")
+            if not lts or (isinstance(lts, str) and date.fromisoformat(lts) > today):
+                continue
+        eol = cycle.get("eol")
+        if isinstance(eol, str) and date.fromisoformat(eol) <= today:
+            continue
+        return str(cycle["cycle"])
+    raise ValueError("No release line matches the age/LTS rules")
+
+
+def runtime_cycles(client: httpx.Client, product: str) -> list[dict[str, Any]]:
+    response = client.get(f"https://endoflife.date/api/{product}.json")
+    response.raise_for_status()
+    data = response.json()
+    if not isinstance(data, list):
+        raise ValueError(f"Unexpected endoflife.date response for {product}")
+    return data
+
+
+def fetch_versions(sources: StackSources, client: httpx.Client, today: date) -> StackVersions:
+    groups: dict[str, dict[str, str]] = {}
+    for group, entries in sources.groups.items():
+        resolved: dict[str, str] = {}
+        for key, source in entries.items():
+            if source.registry == "npm":
+                version = major_minor(npm_latest(client, source.package))
+            elif source.registry == "pypi":
+                version = major_minor(pypi_latest(client, source.package))
+            else:
+                version = runtime_line(
+                    runtime_cycles(client, source.package),
+                    today=today,
+                    min_age_days=sources.runtime_min_age_days,
+                    lts_only=source.lts_only,
+                )
+            log.debug("%s.%s = %s", group, key, version)
+            resolved[key] = version
+        groups[group] = resolved
+    return StackVersions(checked_on=today, **groups)
+
+
+def load_sources(path: Path = STACK_SOURCES) -> StackSources:
+    return load_config(path, StackSources)
+
+
+def load_stack_versions(path: Path = STACK_VERSIONS) -> StackVersions:
+    return load_config(path, StackVersions)
+
+
+def write_stack_versions(versions: StackVersions, path: Path = STACK_VERSIONS) -> Path:
+    header = (
+        "# Pinned versions used in BRX-1 outputs. The ONLY source of version numbers for data.\n"
+        "# Generated by `uv run brx data stack-versions --write` from live registries.\n"
+        "# checked_on is BRX-1's stack knowledge date (goes into the model card).\n"
+    )
+    body = yaml.safe_dump(
+        versions.model_dump(mode="json"), sort_keys=False, allow_unicode=True, width=100
+    )
+    path.write_text(header + body, encoding="utf-8", newline="\n")
+    return path
+
+
+def _version_parts(version: str) -> list[str]:
+    return version.split(".")[:2]
+
+
+def check_pinned_versions(text: str, sources: StackSources, versions: StackVersions) -> list[str]:
+    """Report every "<alias> <version>" in ``text`` that disagrees with the pinned version.
+
+    Versions are compared on major.minor, at the precision both sides give ("React 19" matches a
+    pinned 19.3, and "Node.js 26.1" matches a pinned 26).
+    """
+    pinned = versions.flat()
+    problems: list[str] = []
+    for entries in sources.groups.values():
+        for key, source in entries.items():
+            want = pinned.get(key)
+            if want is None:
+                continue
+            for alias in source.aliases:
+                pattern = re.compile(rf"(?<![\w@/.-]){re.escape(alias)}\s+v?(\d+(?:\.\d+)*)")
+                for match in pattern.finditer(text):
+                    found = _version_parts(match.group(1))
+                    expected = _version_parts(want)
+                    size = min(len(found), len(expected))
+                    if found[:size] != expected[:size]:
+                        message = (
+                            f"version: '{alias} {match.group(1)}' does not match the pinned "
+                            f"{key} {want} in configs/stack_versions.yaml"
+                        )
+                        if message not in problems:
+                            problems.append(message)
+    return problems
+
+
+def make_client() -> httpx.Client:
+    return httpx.Client(timeout=30, headers={"User-Agent": USER_AGENT}, follow_redirects=True)

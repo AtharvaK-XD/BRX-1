@@ -15,8 +15,8 @@ If the spec and a library's current docs disagree about an API, the docs win; re
   used for training, seeds, few-shots or prompt tuning. Commands verify their hashes against `manifest.json`.
 - **Secrets.** Only in `.env` (git-ignored) or Colab/Kaggle Secrets. Never printed, logged, cached or committed.
   `brx env check` shows only set/empty/missing. HF read token until Phase 8.
-- **Bedrock privacy.** Never copy Bedrock code, keys, `.env` or user data here. Only the archetype tag templates
-  Atharva explicitly approves.
+- **Standalone project.** BRX-1 is not related to any other product or repo. Never copy code, keys, `.env`,
+  user data or docs from other projects here, and never describe BRX-1 as part of another product.
 - **Never delete** `data/`, `runs/` or `models/` without asking; move old artefacts to `archive/`.
 - **Commits.** Author is Atharva Kulkarni. Never add `Co-Authored-By` or any AI-tool attribution lines to commits,
   PRs or docs in this repo.

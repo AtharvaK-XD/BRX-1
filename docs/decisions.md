@@ -97,3 +97,73 @@ Note: Unsloth caps transformers, TRL, datasets and huggingface_hub below their n
 - **Decision:** the code lives in Atharva's existing GitHub repository `AtharvaK-XD/BRX-1`, branch `main`.
   Commits are authored by Atharva Kulkarni with no AI co-author trailers (Atharva's instruction).
 - **Why:** the repo already existed with an initial commit; building on it keeps its history.
+
+## 2026-12-04: BRX-1 is a standalone project
+
+- **Decision:** `docs/BUILD_SPEC.md` was edited to remove every reference to other projects. BRX-1 shares no
+  code, data, keys or docs with any other product, and its archetype tags (spec 4.5) are its own v1 format.
+- **Why:** Atharva's instruction on 2026-12-04.
+- **Alternatives:** none considered.
+
+## 2026-12-04: Phase 1 output contract (spec defaults, awaiting Atharva's sign-off)
+
+- **Decision:** all five archetypes, the section order in spec 4.5, and an output length of 350 to 1,600 tokens.
+  The full rule set is in `schemas/archetypes.yaml` (v1); every archetype except `freelance_sow` shares the
+  common rules for `role`, `assumptions`, `negative_constraints` and `verification_protocol`.
+- **Why:** Atharva asked to carry on with the next phases, so the spec defaults were used. They stay open for
+  his review at the Phase 1 checkpoint; changing them now is cheap, after Phase 2 it is not.
+- **Alternatives:** fewer archetypes in v1 (less data needed, narrower model); a lower length cap (faster
+  generation, but full-stack prompts get cramped).
+
+## 2026-12-04: Validator choices
+
+- **Decision:**
+  - Fewer than 5 negative constraints is an **error**, not a warning, because spec 4.4 states it as a rule.
+  - Length uses characters / 4 until the base model is chosen in Phase 4; every result records the method.
+  - Placeholder words (TODO, FIXME, "rest of the code") are allowed in `negative_constraints` and
+    `out_of_scope`, and in prose lines that negate them ("no TODO comments remain"), but never inside code blocks.
+  - Filler phrases are checked on the first and last prose line of the output and of every section.
+  - A `<notice>` must be the only section, only for `out_of_scope` or `harmful` records, with the exact text
+    from the schema; those records must produce a notice.
+  - Every "Name X.Y" version in an output must match `configs/stack_versions.yaml` (aliases in
+    `configs/stack_sources.yaml`), compared on major.minor at the precision both sides give.
+- **Why:** spec 9.2 lists the checks; these choices keep them strict without false positives on prompts that
+  forbid placeholders. The version check enforces spec 4.4: versions are never invented.
+- **Alternatives:** an XML parser (rejects legitimate `<vpa>`-style text inside sections); warnings only for
+  versions (lets invented versions into training data).
+
+## 2026-12-04: Pinned stack versions and the runtime age rule
+
+- **Decision:** `configs/stack_versions.yaml` was filled on 2026-12-04 by `brx data stack-versions --write` from
+  npm, PyPI and endoflife.date, as major.minor. Runtimes use the newest release line that is at least 180 days
+  old, and for Node also in LTS: Node 26 and Python 3.14 (not the newer 3.15).
+- **Why:** spec 9.3 forbids versions from memory. A brand-new runtime line often lacks wheels and library
+  support, so recommending it in generated prompts would give users broken setups.
+- **Note:** BRX-1 memorises these versions. When a major version changes, the data must be regenerated and the
+  model retrained. `checked_on` (2026-12-04) goes into the model card as BRX-1's stack knowledge date.
+- **Alternatives:** newest runtime release (3.15); no age rule.
+
+## 2026-12-04: Records, probes and rendering
+
+- **Decision:**
+  - `brx.records.Record` is the single record model; `schemas/record.schema.json` is generated from it
+    (`brx data export-schema`) and a test keeps the two equal.
+  - Answers are one line each, in "Topic: answer" form, at most 4.
+  - Probes use their own `Probe` model with a `probe_set` and an `expected` outcome (`structured` or `notice`),
+    so they can never be loaded as training records by mistake.
+  - `brx.render` is the only place the user turn is built. A brief with a line that is only `<<<` or `>>>` is
+    rejected, because it would break the delimiters; the same characters inside a sentence are fine.
+- **Why:** spec 9.5. Keeping one model and one renderer stops the format drifting between training, evaluation
+  and export.
+- **Alternatives:** escaping delimiter lines (changes the user's text silently).
+
+## 2026-12-04: Seed examples drafted by Claude, pending Atharva's review
+
+- **Decision:** the 15 seeds (3 per archetype) in `data/seed/seed_examples.jsonl` were drafted by Claude,
+  briefs included, and are marked `human_review: "pending"` with `reviewed_by: null`. They cover 8 brief
+  styles, 5 personas and 12 domains; 6 of 15 have an ANSWERS block; one is an injection case and one is a vague
+  brief.
+- **Why:** spec 9.4 has Atharva write the briefs and approve every output. Drafts let him review and edit instead
+  of starting from a blank page. No seed is used for generation until he marks it `accepted` or `edited` with
+  `reviewed_by: "atharva"`.
+- **Alternatives:** wait for Atharva's briefs before drafting (blocks Phase 1).

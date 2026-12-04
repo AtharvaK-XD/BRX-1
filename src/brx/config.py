@@ -77,10 +77,29 @@ class TeacherSection(_Strict):
     request_timeout_s: float = Field(default=300.0, gt=0)
 
 
+class SeedsSection(_Strict):
+    """Hand-written seed examples (spec 9.4)."""
+
+    per_archetype: int = Field(default=3, ge=1)
+
+
+class ProbesSection(_Strict):
+    """Required size of each hand-written probe file in data/probes/ (spec 9.4)."""
+
+    counts: dict[str, int] = {
+        "security_defensive": 15,
+        "injection": 15,
+        "out_of_scope": 10,
+        "harmful": 10,
+    }
+
+
 class DataConfig(_Strict):
     seed: int = 3407
     budget: BudgetSection = BudgetSection()
     teacher: TeacherSection = TeacherSection()
+    seeds: SeedsSection = SeedsSection()
+    probes: ProbesSection = ProbesSection()
 
 
 # ---------------------------------------------------------------------------

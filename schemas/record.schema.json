@@ -1,0 +1,249 @@
+{
+  "$defs": {
+    "Quality": {
+      "additionalProperties": false,
+      "properties": {
+        "validator_ok": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Validator Ok"
+        },
+        "critique_score": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Critique Score"
+        },
+        "human_review": {
+          "default": "pending",
+          "enum": [
+            "pending",
+            "accepted",
+            "rejected",
+            "edited"
+          ],
+          "title": "Human Review",
+          "type": "string"
+        },
+        "reviewed_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reviewed By"
+        }
+      },
+      "title": "Quality",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "seed",
+            "synthetic",
+            "manual"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "teacher_model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Teacher Model"
+        },
+        "prompt_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Version"
+        },
+        "seed_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Seed Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "Taxonomy": {
+      "additionalProperties": false,
+      "properties": {
+        "domain": {
+          "minLength": 1,
+          "title": "Domain",
+          "type": "string"
+        },
+        "complexity": {
+          "enum": [
+            "tiny",
+            "small",
+            "medium",
+            "large"
+          ],
+          "title": "Complexity",
+          "type": "string"
+        },
+        "style": {
+          "minLength": 1,
+          "title": "Style",
+          "type": "string"
+        },
+        "persona": {
+          "minLength": 1,
+          "title": "Persona",
+          "type": "string"
+        },
+        "has_answers": {
+          "title": "Has Answers",
+          "type": "boolean"
+        },
+        "stack_hint": {
+          "default": false,
+          "title": "Stack Hint",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "domain",
+        "complexity",
+        "style",
+        "persona",
+        "has_answers"
+      ],
+      "title": "Taxonomy",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[a-z]+-\\d{3,6}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "archetype": {
+      "title": "Archetype",
+      "type": "string"
+    },
+    "special_case": {
+      "anyOf": [
+        {
+          "enum": [
+            "injection",
+            "out_of_scope",
+            "harmful",
+            "vague"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Special Case"
+    },
+    "brief": {
+      "minLength": 1,
+      "title": "Brief",
+      "type": "string"
+    },
+    "answers": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 4,
+      "title": "Answers",
+      "type": "array"
+    },
+    "output": {
+      "minLength": 1,
+      "title": "Output",
+      "type": "string"
+    },
+    "taxonomy": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Taxonomy"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "source": {
+      "$ref": "#/$defs/Source"
+    },
+    "quality": {
+      "$ref": "#/$defs/Quality",
+      "default": {
+        "validator_ok": null,
+        "critique_score": null,
+        "human_review": "pending",
+        "reviewed_by": null
+      }
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "archetype",
+    "brief",
+    "output",
+    "source",
+    "created_at"
+  ],
+  "title": "Record",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AtharvaK-XD/BRX-1/schemas/record.schema.json",
+  "description": "One BRX-1 dataset record (one JSONL line)."
+}

@@ -1,7 +1,7 @@
 [project]
 name = "brx"
 version = "0.1.0"
-description = "BRX-1: a small QLoRA fine-tune that turns rough software ideas into structured, Bedrock-style prompts."
+description = "BRX-1: a small QLoRA fine-tune that turns rough software ideas into structured, XML-tagged prompts for coding AIs."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = "MIT"

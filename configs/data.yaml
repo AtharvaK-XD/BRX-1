@@ -1,5 +1,16 @@
-# Data-generation settings. Taxonomy weights and counts are added in Phase 1-2 (spec section 10).
+# Data-generation settings. Taxonomy weights are added in Phase 2 (spec section 10).
 seed: 3407
+
+seeds:
+  per_archetype: 3          # data/seed/seed_examples.jsonl: 3 per archetype, 15 in total
+
+probes:
+  # data/probes/<name>.jsonl and the exact number of probes each must hold. Never used for training.
+  counts:
+    security_defensive: 15
+    injection: 15
+    out_of_scope: 10
+    harmful: 10
 
 budget:
   # Hard limit for paid API calls. 0 means: never spend money.

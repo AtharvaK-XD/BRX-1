@@ -1,0 +1,45 @@
+# Where each pinned version in configs/stack_versions.yaml comes from.
+# Refresh with: uv run brx data stack-versions --write
+# registry: npm (registry.npmjs.org), pypi (pypi.org JSON API), runtime (endoflife.date)
+# Versions are written as major.minor. Runtimes pick the newest release line that is at least
+# runtime_min_age_days old (and, for node, in LTS), so brand-new releases are not pinned on day one.
+# aliases: how outputs name the package (case-sensitive). `brx data validate` checks that any
+# "<alias> <version>" in an output matches the pinned version, so invented versions are caught.
+runtime_min_age_days: 180
+
+groups:
+  javascript:
+    node_lts: {registry: runtime, package: nodejs, lts_only: true, aliases: [Node.js, Node]}
+    typescript: {registry: npm, package: typescript, aliases: [TypeScript]}
+    react: {registry: npm, package: react, aliases: [React]}
+    vite: {registry: npm, package: vite, aliases: [Vite]}
+    nextjs: {registry: npm, package: next, aliases: [Next.js]}
+    tailwindcss: {registry: npm, package: tailwindcss, aliases: [Tailwind CSS, Tailwind, tailwindcss]}
+    zod: {registry: npm, package: zod, aliases: [Zod]}
+    vitest: {registry: npm, package: vitest, aliases: [Vitest]}
+    eslint: {registry: npm, package: eslint, aliases: [ESLint]}
+    playwright: {registry: npm, package: "@playwright/test", aliases: [Playwright, "@playwright/test"]}
+    express: {registry: npm, package: express, aliases: [Express]}
+    hono: {registry: npm, package: hono, aliases: [Hono]}
+    prisma: {registry: npm, package: prisma, aliases: [Prisma ORM, Prisma]}
+    drizzle_orm: {registry: npm, package: drizzle-orm, aliases: [Drizzle ORM, Drizzle, drizzle-orm]}
+    commander: {registry: npm, package: commander, aliases: [commander, Commander]}
+  python:
+    python: {registry: runtime, package: python, aliases: [Python]}
+    fastapi: {registry: pypi, package: fastapi, aliases: [FastAPI]}
+    uvicorn: {registry: pypi, package: uvicorn, aliases: [Uvicorn, uvicorn]}
+    pydantic: {registry: pypi, package: pydantic, aliases: [Pydantic]}
+    sqlalchemy: {registry: pypi, package: sqlalchemy, aliases: [SQLAlchemy]}
+    alembic: {registry: pypi, package: alembic, aliases: [Alembic]}
+    django: {registry: pypi, package: django, aliases: [Django]}
+    typer: {registry: pypi, package: typer, aliases: [Typer]}
+    click: {registry: pypi, package: click, aliases: [click, Click]}
+    rich: {registry: pypi, package: rich, aliases: [Rich]}
+    httpx: {registry: pypi, package: httpx, aliases: [HTTPX, httpx]}
+    pytest: {registry: pypi, package: pytest, aliases: [pytest]}
+    ruff: {registry: pypi, package: ruff, aliases: [Ruff, ruff]}
+  services:
+    supabase_js: {registry: npm, package: "@supabase/supabase-js", aliases: ["@supabase/supabase-js", supabase-js]}
+    neon_serverless: {registry: npm, package: "@neondatabase/serverless", aliases: ["@neondatabase/serverless"]}
+    clerk_nextjs: {registry: npm, package: "@clerk/nextjs", aliases: [Clerk, "@clerk/nextjs"]}
+    stripe_node: {registry: npm, package: stripe, aliases: [stripe, stripe-node]}

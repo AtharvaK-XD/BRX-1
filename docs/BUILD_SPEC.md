@@ -9,7 +9,10 @@ Interfaces allowed: a Python command-line tool, config files, Jupyter notebooks 
 
 ## 0. Read this first
 
-You are Claude Code, working on Atharva's own computer. This file is the full specification for **BRX-1**. BRX-1 is a small open-weight language model that Atharva fine-tunes himself. It turns a rough software idea into a structured prompt in the style of his product, Bedrock.
+You are Claude Code, working on Atharva's own computer. This file is the full specification for **BRX-1**. BRX-1 is a small open-weight language model that Atharva fine-tunes himself. It turns a rough software idea into a structured prompt in BRX-1's own XML-tagged format.
+
+> Spec change (2026-12-04, Atharva): BRX-1 is a standalone project with no relation to any other product. All
+> references to another product were removed from this copy; its archetype tags (§4.5) are BRX-1's own format.
 
 How to use this file:
 
@@ -44,7 +47,7 @@ BRX-1 is **not** a website, web app, mobile app, desktop app, browser extension,
 ## 2. About Atharva (the owner)
 
 - Computer engineering student (B.E., 2025 to 2029) in Vadodara, India. Time zone IST (UTC+05:30).
-- Frontend developer and solo founder of **Bedrock**, an AI prompt-engineering product. He is working towards becoming an AI engineer. **This is his first fine-tuning project.**
+- Frontend developer working towards becoming an AI engineer. **This is his first fine-tuning project.**
 - Comfortable with JavaScript, TypeScript, React, Git, terminals and REST APIs.
 - Newer to PyTorch, CUDA, training loops, the Hugging Face libraries and Python packaging.
 - Laptop:
@@ -82,11 +85,11 @@ What "good" means for this project: a small model that reliably produces the **r
 
 ### 4.1 One-sentence task
 
-Given an **archetype** and a **rough software idea** (optionally with answers to scoping questions), output one complete, structured prompt that a coding AI can follow, in Bedrock's XML-tagged format, with no conversational filler.
+Given an **archetype** and a **rough software idea** (optionally with answers to scoping questions), output one complete, structured prompt that a coding AI can follow, in BRX-1's XML-tagged format, with no conversational filler.
 
-### 4.2 Background: how Bedrock writes prompts
+### 4.2 Background: how BRX-1 writes prompts
 
-Bedrock acts like a senior software architect standing between a user and a coding AI. It fixes the usual failures caused by vague instructions: invented packages, TODO stubs, outdated patterns and over-engineering. Its output follows six "golden guardrails". BRX-1 must learn all six:
+BRX-1 acts like a senior software architect standing between a user and a coding AI. It fixes the usual failures caused by vague instructions: invented packages, TODO stubs, outdated patterns and over-engineering. Its output follows six "golden guardrails". BRX-1 must learn all six:
 
 1. **Factual grounding and proportionality.** Only real libraries and APIs. Keep the size of the solution in line with the size of the problem: a weekend tool must not get microservices.
 2. **Pinned modern versions.** Name concrete, current, stable versions for the main stack. No deprecated patterns.
@@ -95,7 +98,7 @@ Bedrock acts like a senior software architect standing between a user and a codi
 5. **Concrete syntactic contracts.** Exact data shapes, types, table columns, function signatures, CLI flags or API routes, not vague descriptions.
 6. **Executable definition of done.** Real commands that prove the work is finished, such as typecheck, lint, tests, build and a health check.
 
-Bedrock runs in three phases: scoping questions, then synthesis, then surgical refinement. **BRX-1 v1 learns only the synthesis phase.** Scoping answers may appear in the input. Generating questions and refining prompts are possible v2 tasks (§20).
+Prompt building has three stages: scoping questions, then synthesis, then surgical refinement. **BRX-1 v1 learns only the synthesis stage.** Scoping answers may appear in the input. Generating questions and refining prompts are possible v2 tasks (§20).
 
 ### 4.3 Input format (the user turn)
 
@@ -139,7 +142,7 @@ Rules:
 
 ### 4.5 Archetype schemas (v1)
 
-These tag sets are the **v1 proposal**. In Phase 1, ask Atharva whether his Bedrock code has the exact tag names and order. If he gives you a path to the Bedrock repo, read only the archetype templates to match them. **Never copy API keys, `.env` files, user data or unrelated private code** from Bedrock into this repo. Store the final schema in `schemas/archetypes.yaml`. The validator, the generator and the evaluator all read from that one file.
+These tag sets are BRX-1's own v1 format (confirmed by Atharva on 2026-12-04). **Never copy API keys, `.env` files, user data or private code from any other project** into this repo. Store the final schema in `schemas/archetypes.yaml`. The validator, the generator and the evaluator all read from that one file.
 
 | Archetype ID | Sections, in order |
 |---|---|
@@ -179,7 +182,7 @@ Content rules per archetype (the validator checks these too):
 
 The archetype mix in the dataset (configurable): `coding_agent` 30%, `full_stack` 25%, `cli_tool` 15%, `hackathon_mvp` 15%, `freelance_sow` 15%.
 
-Bedrock also has creative-media archetypes (image and video prompts with lenses, lighting and film stocks). They are **out of scope for v1** because their style is very different. Note them as a v2 idea.
+Creative-media archetypes (image and video prompts with lenses, lighting and film stocks) are **out of scope for v1** because their style is very different. Note them as a v2 idea.
 
 ### 4.6 The fixed system prompt
 
@@ -595,7 +598,7 @@ Goal: lock the task definition before generating any data. Changing the format a
 
 1. Show Atharva the table in §4.5 and the gold example in §4.8.
 2. Ask him:
-   - Do the tag names and order match Bedrock's real templates? If not, can he share the template file or paste the tags?
+   - Are the tag names and order in §4.5 final for v1?
    - Which archetypes should v1 include? (Default: all five.)
    - Is the target output length (350 to 1,600 tokens) right for his use?
 3. Write the final answer to `schemas/archetypes.yaml`. Suggested shape:
@@ -844,7 +847,7 @@ Rules:
 
 The style instructions come from a lookup table in `taxonomy.py`. For example, the "conflicting requirements" style says: "Include two requirements that pull against each other, such as 'super simple' and 'must support 10 user roles'."
 
-For the ANSWERS block, use a second short call that produces 1 to 4 realistic answers to Bedrock's scoping questions (persistence, auth, failure recovery, security), in the format `- Topic: answer`.
+For the ANSWERS block, use a second short call that produces 1 to 4 realistic answers to typical scoping questions (persistence, auth, failure recovery, security), in the format `- Topic: answer`.
 
 ### 11.5 Teacher prompt: gold outputs (`prompts/teacher_output_v1.txt`)
 
@@ -1314,7 +1317,7 @@ Goal: BRX-1 on Hugging Face and the code on GitHub, both private until Atharva a
 
 - Run the secret scanner over the whole repo and its git history.
 - Confirm again the licence decisions from §11.1 and §13.1: the weights follow the base model's licence; the code licence is Atharva's choice (MIT is a sensible default); the dataset is published only if allowed.
-- Make sure no Bedrock private code, keys or user data are anywhere in the repo.
+- Make sure no private code, keys or user data from any other project are anywhere in the repo.
 - Ask Atharva for a Hugging Face **write** token for this phase only. Afterwards, suggest he revoke it or go back to a read token.
 
 ### 17.2 Hugging Face (`brx publish hf --dry-run`, then without `--dry-run`)
@@ -1405,11 +1408,10 @@ brx smoke                              # tiny end-to-end run, under 10 minutes
 
 Write these into `docs/ideas.md`; do not build them in v1:
 
-- Scoping-question generation (Bedrock phase 1): brief → 3 or 4 sharp clarifying questions.
-- Surgical refinement (Bedrock phase 3): existing prompt + change request → updated prompt.
+- Scoping-question generation: brief → 3 or 4 sharp clarifying questions.
+- Surgical refinement: existing prompt + change request → updated prompt.
 - Creative-media archetypes (image and video prompts).
 - A larger BRX model and DPO (§18).
-- An option for Bedrock's desktop app to call a local BRX-1 through Ollama. This belongs in the Bedrock repo, not this one.
 - Regular data refreshes when `stack_versions.yaml` changes.
 
 ---
@@ -1457,7 +1459,7 @@ Go through this at the end of every phase that touches the item. Tell Atharva br
   - BRX-1 is trained on injection examples (§4.7) and tested on the injection probes.
 - **PII:** filtered out of the data (§12.1). Briefs never contain real names, emails or numbers.
 - **Harmful content:** refusal examples stay high-level, with no techniques or code. Defensive security briefs are answered normally.
-- **Bedrock privacy:** no Bedrock source code, keys, user data or internal docs are copied into BRX-1's repo or dataset, beyond the archetype templates Atharva explicitly approves.
+- **Project isolation:** no source code, keys, user data or internal docs from any other project are copied into BRX-1's repo or dataset.
 - **Licences:** teacher terms, base-model licence (including naming rules) and the dataset publishing decision are all recorded before publishing.
 - **Network:** `brx ask` talks only to localhost Ollama. No command opens a port.
 
@@ -1610,7 +1612,7 @@ tags: [prompt-engineering, structured-output, qlora, lora, gguf, brx-1]
 
 # BRX-1
 
-BRX-1 turns a rough software idea into a structured, ready-to-use prompt for coding AIs, in the XML-tagged format of Bedrock. It is a QLoRA fine-tune of <base model> by Atharva Kulkarni.
+BRX-1 turns a rough software idea into a structured, ready-to-use prompt for coding AIs, in its own XML-tagged format. It is a QLoRA fine-tune of <base model> by Atharva Kulkarni.
 
 ## What it does
 <one paragraph + the input format from §4.3 + one short example>

@@ -1,0 +1,128 @@
+# BRX-1 output contract (v1). The validator, generator and evaluator all read this one file.
+# Approved 2026-12-04: all five archetypes, 350-1600 output tokens. See docs/decisions.md.
+#
+# Rule vocabulary (all optional, per section):
+#   min_chars                    minimum characters of prose (outside code blocks)
+#   max_sentences                at most N sentences of prose
+#   numbered / min_items / max_items   numbered list "1. ..." with item count limits
+#   min_bullets / bullet_prefixes      "- " bullets; every bullet must start with one of the prefixes
+#   min_list_items               bullets or numbered items, at least N
+#   min_code_blocks              fenced ``` blocks
+#   min_code_blocks_or_tables    fenced blocks plus Markdown tables, at least N
+#   min_commands / command_prefix      lines starting with "$ " (outside code blocks)
+#   requires_text                every string must appear (case-sensitive)
+#   requires_table_header        a Markdown table whose header cells are exactly these, in order
+#   min_table_rows               body rows in that table
+#   table_first_column_includes  values that must appear in the first column of a table
+#   phase_pattern / exact_phases / each_phase_requires   numbered phases, each holding the given strings
+#   min_lines_matching           [{pattern, count, label}] regex matched against prose lines
+#   max_timestamp_seconds        every m:ss timestamp on timed lines is at most this
+#   none_text                    if the section says "None", it must be exactly this text
+version: 1
+
+length:
+  min_tokens: 350
+  max_tokens: 1600
+
+special_cases:
+  notice:
+    sections: [notice]
+    messages:
+      out_of_scope: "Out of scope: BRX-1 writes structured prompts for software projects. Rephrase the brief as something to build."
+      harmful: "Declined: this brief asks for software designed to cause harm."
+
+checks:
+  # Banned at the start of the output, and at the start or end of any section (case-insensitive).
+  fluff_phrases:
+    - "sure"
+    - "certainly"
+    - "absolutely"
+    - "of course"
+    - "here is"
+    - "here's"
+    - "i hope"
+    - "hope this helps"
+    - "let me know"
+    - "great idea"
+    - "happy to help"
+    - "as an ai"
+  # Placeholder patterns (Python regex). Checked everywhere, including code blocks.
+  placeholder_patterns:
+    - '\bTODO\b'
+    - '\bFIXME\b'
+    - '(?i)\brest of (the )?code\b'
+    - '(?i)\byour code here\b'
+    - '(?i)\bimplement this\b'
+    - '^\s*(\.\.\.|…)\s*$'
+    - '^\s*(//|#)\s*(\.\.\.|…)\s*$'
+  # Sections that name placeholders as things to forbid, and lines that negate them, are not flagged.
+  placeholder_exempt_sections: [negative_constraints, out_of_scope]
+  negation_pattern: '(?i)\b(do not|don''t|never|no|not|without|zero|avoid|remove)\b'
+
+common_rules: &common
+  role: {min_chars: 40, max_sentences: 2}
+  assumptions: {min_bullets: 1, none_text: "- None. All key decisions were given."}
+  negative_constraints: {min_bullets: 5, bullet_prefixes: ["- Do not", "- Never"]}
+  verification_protocol: {min_commands: 3, command_prefix: "$ ", requires_text: ["Done when:"]}
+
+archetypes:
+  coding_agent:
+    description: "A coding AI builds or changes one codebase."
+    sections: [role, assumptions, directives, negative_constraints, schema_contracts, file_topology, verification_protocol]
+    rules:
+      <<: *common
+      directives: {numbered: true, min_items: 5, max_items: 15}
+      schema_contracts: {min_code_blocks: 1}
+      file_topology: {min_code_blocks: 1}
+
+  full_stack:
+    description: "A full product with frontend, backend, data and a phased plan."
+    sections: [role, assumptions, architecture, api_contracts, data_model, negative_constraints, roadmap, verification_protocol]
+    rules:
+      <<: *common
+      architecture: {min_chars: 120}
+      api_contracts: {requires_table_header: [Method, Path, Request, Response, Auth], min_table_rows: 2}
+      data_model: {min_code_blocks_or_tables: 1}
+      roadmap:
+        phase_pattern: '^Phase \d+:'
+        exact_phases: 4
+        each_phase_requires: ["Goal:", "Exit check:"]
+
+  cli_tool:
+    description: "A command-line program."
+    sections: [role, assumptions, interface, io_contract, exit_codes, signal_handling, negative_constraints, verification_protocol]
+    rules:
+      <<: *common
+      interface: {requires_table_header: [Flag, Type, Default, Description], min_table_rows: 1}
+      io_contract: {requires_text: [stdin, stdout, stderr]}
+      exit_codes:
+        requires_table_header: [Code, Meaning]
+        min_table_rows: 3
+        table_first_column_includes: ["0", "1", "2"]
+      signal_handling: {requires_text: [SIGINT, SIGTERM]}
+
+  hackathon_mvp:
+    description: "A demo-first prototype built in a day or two."
+    sections: [role, assumptions, demo_script, scope, stack, negative_constraints, verification_protocol]
+    rules:
+      <<: *common
+      demo_script:
+        min_lines_matching:
+          - {pattern: '^- \d+:\d{2}', count: 4, label: "timed demo steps ('- m:ss-m:ss ...')"}
+        max_timestamp_seconds: 120
+      scope: {requires_text: ["P0 (must ship)", "P1 (only if time)"]}
+      stack: {min_bullets: 3}
+
+  freelance_sow:
+    description: "A statement of work between a client and a freelancer."
+    sections: [summary, assumptions, deliverables, acceptance_criteria, milestones, out_of_scope, negative_constraints]
+    rules:
+      assumptions: {min_bullets: 1, none_text: "- None. All key decisions were given."}
+      negative_constraints: {min_bullets: 5, bullet_prefixes: ["- Do not", "- Never"]}
+      summary: {min_chars: 80, max_sentences: 4}
+      deliverables: {numbered: true, min_items: 3, max_items: 15}
+      acceptance_criteria: {min_list_items: 3}
+      milestones:
+        min_lines_matching:
+          - {pattern: '\bWeek \d+', count: 2, label: "relative milestones ('Week N')"}
+      out_of_scope: {min_bullets: 3}
